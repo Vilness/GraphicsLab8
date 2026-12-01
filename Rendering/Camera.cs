@@ -20,7 +20,7 @@ public sealed class Camera
         Direction = (new Vec3() - Position).Normalized();
         Vec3 right = Vec3.Cross(Direction, new Vec3(0, 1, 0)).Normalized();
         Vec3 up = Vec3.Cross(right, Direction);
-        // В координатах камеры положительный z направлен в сцену.
+        
         ViewMatrix = new Matrix4(new double[,]
         {
             { right.X, right.Y, right.Z, -Vec3.Dot(right, Position) },
@@ -29,8 +29,7 @@ public sealed class Camera
             { 0, 0, 0, 1 }
         });
 
-        // Лекция 9, слайды 32–33: (x,y) или (x/z,y/z).
-        // w=z даёт перспективное деление в Matrix4.Transform.
+        
         double scale = 1 / Math.Tan(45 * Math.PI / 360);
         ProjectionMatrix = perspective
             ? new Matrix4(new double[,]

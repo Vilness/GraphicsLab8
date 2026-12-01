@@ -3,12 +3,12 @@ namespace Lab8.Core;
 public sealed class Face
 {
     public int[] Indices { get; }
-    public Vec3 Normal { get; private set; }
+    public Vec3 Normal { get; private set; }    
 
-    public void UpdateNormal(IReadOnlyList<Vec3> vertices)
+    public void CreateNormal(IReadOnlyList<Vec3> vertices)
     {
         Vec3 a = vertices[Indices[0]];
-        // Ищем ненулевое произведение: первые три вершины могут лежать на прямой.
+        
         Normal = new Vec3();
         for (int i = 1; i < Indices.Length - 1; i++)
         {
@@ -19,6 +19,10 @@ public sealed class Face
                 break;
             }
         }
+    }
+
+    public void TransformNormal(Matrix4 matrix) { 
+        Normal = matrix.TransformDirection(Normal).Normalized();
     }
 
     public Face(params int[] indices)
@@ -46,7 +50,8 @@ public sealed class Mesh
             throw new ArgumentException("Модель должна содержать конечные вершины и грани.");
         if (Faces.Any(f => f.Indices.Any(i => i < 0 || i >= Vertices.Count)))
             throw new ArgumentException("Индекс грани выходит за список вершин.");
-        UpdateNormals();
+        foreach (Face face in Faces)
+            face.CreateNormal(Vertices);
     }
 
     public void Transform(Matrix4 matrix)
@@ -56,28 +61,11 @@ public sealed class Mesh
             throw new ArgumentException("Слишком большие координаты модели (предел 10⁶).");
         for (int i = 0; i < points.Length; i++)
             Vertices[i] = points[i];
-        if (matrix.LinearDeterminant < 0)
-            foreach (Face face in Faces)
-                Array.Reverse(face.Indices);
-        UpdateNormals();
-    }
 
-    private void UpdateNormals()
-    {
-        foreach (Face face in Faces)
-            face.UpdateNormal(Vertices);
-    }
-
-    public void OrientClosedOutward()
-    {
-        double volume = 0;
-        foreach (Face face in Faces)
-            for (int i = 1; i < face.Indices.Length - 1; i++)
-                volume += Vec3.Dot(Vertices[face.Indices[0]],
-                    Vec3.Cross(Vertices[face.Indices[i]], Vertices[face.Indices[i + 1]]));
-        if (volume < 0)
-            foreach (Face face in Faces)
-                Array.Reverse(face.Indices);
-        UpdateNormals();
-    }
+        //Обновить нормали при помощи матриц
+        Matrix4 m = Matrix4.Inverse(Matrix4.Transpose(matrix));
+        foreach (Face face in Faces) {            
+            face.TransformNormal(m);
+        }
+    }     
 }

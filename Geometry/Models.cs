@@ -28,8 +28,7 @@ public static class Models
             }
         }
 
-        var mesh = new Mesh(name, vertices, faces);
-        mesh.OrientClosedOutward();
+        var mesh = new Mesh(name, vertices, faces);        
         Vec3 center = mesh.Center;
         double size = mesh.Vertices.Max(p => (p - center).Length);
         mesh.Transform(Matrix4.Scaling(1.6 / size, 1.6 / size, 1.6 / size) *

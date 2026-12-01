@@ -58,8 +58,7 @@ public sealed class Renderer
                     }
                 }
                 else
-                {
-                    // Один сплошной цвет на объект, без оттенков отдельных граней.
+                {                    
                     int color = ObjectColor(model);
                     for (int i = 1; i < screen.Length - 1; i++)
                         buffer.DrawTriangle(screen[0], screen[i], screen[i + 1], color, useZBuffer);
@@ -83,9 +82,7 @@ public sealed class Renderer
             _ => unchecked((int)0xFF46BE64)
         };
     }
-
-    // Отсечение ДО деления на w: грань, пересекающая плоскость камеры,
-    // не должна исчезать целиком или давать деление на ноль.
+    
     private static List<Vec3> ClipDepth(List<Vec3> input, double plane, bool keepGreater)
     {
         var output = new List<Vec3>();
